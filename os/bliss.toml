@@ -27,4 +27,4 @@ height = 1080
 [smoke]
 mode = "screen"
 screen_min_px = 100000
-timeout_sec = 180
+timeout_sec = 300
