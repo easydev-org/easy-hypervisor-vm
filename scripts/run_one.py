@@ -111,7 +111,10 @@ def screen_nonblack_px(png: pathlib.Path) -> int:
     try:
         from PIL import Image
         im = Image.open(png).convert("RGB")
-        return sum(1 for p in im.get_flattened_data() if sum(p) > 30)
+        # Pillow >= 11.3 has get_flattened_data(); older runners only have getdata().
+        flat = getattr(im, "get_flattened_data", None)
+        px = flat() if flat is not None else im.getdata()
+        return sum(1 for p in px if sum(p) > 30)
     except Exception as e:  # noqa: BLE001
         print(f"  screen decode error: {e}")
         return 0
