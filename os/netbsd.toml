@@ -16,6 +16,9 @@ work_dir = "{work}"
 serial_log = "{serial_log}"
 [storage]
 controller = "virtio-blk"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
 '''
 
 [smoke]
