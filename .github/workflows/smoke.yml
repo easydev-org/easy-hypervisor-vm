@@ -80,7 +80,7 @@ jobs:
           # needs a token with actions:read there (repo secret EHYP_TOKEN).
           GH_TOKEN: ${{ secrets.EHYP_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-          EHYP_REF: ${{ inputs.ehyp_ref || 'feat/ahci-real-disk' }}
+          EHYP_REF: ${{ inputs.ehyp_ref || 'main' }}
         run: |
           set -euo pipefail
           bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
