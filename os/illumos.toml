@@ -1,28 +1,32 @@
-# FileOS 1.0 illumos image (raw disk from easyfsmod), booted with OVMF on q35.
+# FileOS 1.0 illumos image (Rust-agent appliance, ghcr.io/easydev-org/easy-vm-filemod:disk-illumos),
+# booted with OVMF on q35. The guest runs easy-hypervisor-agent and dials 10.0.2.2:47590
+# (ehyp's in-process slirp forwarder -> host --agent-listen), so the smoke action is an agent /exec.
 [disk]
-ghcr = "ghcr.io/easydev-org/easyfsmod:fileos-illumos-app"
-as = "fileos-illumos.zst"
+ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-illumos"
+as = "disk-illumos.raw.zst"
 decompress = "zstd"
 
 [boot]
 attach = "disk"
 toml = '''
 machine = "pc"
-legacy_pci_config = true
 firmware = "ovmf"
-memory_mib = 3072
+memory_mib = 2048
 vcpus = 1
+legacy_pci_config = true
 disk = "{disk}"
 work_dir = "{work}"
 serial_log = "{serial_log}"
 [storage]
-controller = "virtio-blk"
+controller = "virtio-blk-legacy"
+[network]
+device = "e1000"
 [irq]
 allow_msi = true
 allow_intx_fallback = true
 '''
 
 [smoke]
-mode = "serial"
-marker = "login:"
-timeout_sec = 150
+mode = "agent"
+marker = "FileOS"
+timeout_sec = 180

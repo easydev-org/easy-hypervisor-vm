@@ -182,6 +182,11 @@ def main() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = int(smoke.get("port", s.getsockname()[1]))
+    # Agent mode: the guest's easy-hypervisor-agent dials 10.0.2.2:47590 and ehyp's in-process
+    # slirp forwarder maps that to host 127.0.0.1:47590, so the reverse listener must be on 47590.
+    # Each GitHub-hosted runner runs one OS job, so the fixed port is safe there.
+    agent_mode = smoke.get("mode", "serial") == "agent"
+    agent_port = int(smoke.get("agent_port", 47590))
     t0 = time.time()
 
     serial = work / "serial.log"
@@ -189,8 +194,11 @@ def main() -> int:
         serial.unlink()
     serve_log = work / "serve.log"
     with open(serve_log, "wb") as log:
+        cmd = [ehyp, "serve", "--config", str(cfg), "--listen", f"127.0.0.1:{port}"]
+        if agent_mode:
+            cmd += ["--agent-listen", f"0.0.0.0:{agent_port}"]
         proc = subprocess.Popen(
-            [ehyp, "serve", "--config", str(cfg), "--listen", f"127.0.0.1:{port}"],
+            cmd,
             stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
 
     sent_key = False
@@ -225,6 +233,18 @@ def main() -> int:
                     if px >= int(smoke.get("screen_min_px", 100000)):
                         ok, last = True, f"screen {px} px"
                         break
+            elif mode == "agent":
+                # Ask the Rust in-guest agent (reverse channel) to run `uname -a`; success proves
+                # both the boot and the agent/network path. The agent retries its dial with backoff,
+                # so poll on the same 2 s cadence as the other modes.
+                res = post(port, {
+                    "command": "agent", "agent_path": "/exec",
+                    "agent_body": json.dumps({"sh": "uname -a"}), "timeout_sec": 12})
+                if marker and '"ok":true' in res and marker in res:
+                    ok, last = True, f"agent executed: {res[:160]}"
+                    break
+                if int(elapsed) % 10 == 0:
+                    print(f"  [{elapsed:.0f}s] agent: {res[:120]}")
             if int(elapsed) % 20 == 0:
                 print(f"  [{elapsed:.0f}s] waiting ({mode})...")
         else:
