@@ -7,7 +7,7 @@ as = "sculpt.img.tar"
 [boot]
 attach = "disk"
 toml = '''
-machine = "pc"
+machine = "q35"
 firmware = "bios"
 memory_mib = 1024
 disk = "{disk}"

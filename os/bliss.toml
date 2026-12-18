@@ -9,7 +9,7 @@ decompress = "zstd"
 [boot]
 attach = "disk"
 toml = '''
-machine = "pc"
+machine = "q35"
 firmware = "ovmf"
 memory_mib = 3072
 vcpus = 2

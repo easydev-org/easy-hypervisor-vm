@@ -7,7 +7,7 @@ as = "toaru.iso.tar"
 [boot]
 attach = "disk"
 toml = '''
-machine = "pc"
+machine = "q35"
 firmware = "bios"
 memory_mib = 1024
 timer_tick_us = 1000

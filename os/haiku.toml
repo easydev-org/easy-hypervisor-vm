@@ -6,8 +6,7 @@ as = "haiku.qcow2"
 [boot]
 attach = "disk"
 toml = '''
-machine = "pc"
-chipset = "i440fx"
+machine = "i440fx"
 firmware = "bios"
 memory_mib = 3072
 disk = "{disk}"

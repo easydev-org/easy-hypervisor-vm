@@ -7,7 +7,7 @@ file = "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso"
 [boot]
 attach = "disk"
 toml = '''
-machine = "pc"
+machine = "q35"
 firmware = "bios"
 memory_mib = 2048
 disk = "{disk}"
