@@ -1,0 +1,31 @@
+# Linux microvm direct-kernel boot (Debian minimal rootfs + bzImage) via virtio-mmio.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-debian-minimal-disk"
+as = "rootfs-debian.zst"
+decompress = "zstd"
+
+[disk2]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+file = "microvm-bzImage"
+as = "microvm-bzImage"
+
+[boot]
+attach = "disk"
+kernel_disk = "disk2"
+cmdline = "console=ttyS0 root=/dev/vda rw rootfstype=ext4"
+toml = '''
+machine = "microvm"
+irqchip = "kernel"
+memory_mib = 1024
+vcpus = 1
+kernel = "{kernel}"
+cmdline = "{cmdline}"
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 180

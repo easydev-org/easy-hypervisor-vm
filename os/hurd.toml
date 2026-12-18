@@ -1,0 +1,31 @@
+# Debian GNU/Hurd forky/sid pre-installed disk.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314"
+as = "hurd.img.tar"
+file = "debian-hurd-amd64-20260314.img"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 2048
+timer_tick_us = 1000
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[acpi]
+layout = "hurd"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 300

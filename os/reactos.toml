@@ -1,0 +1,31 @@
+# ReactOS 0.4.16 installed disk (qcow2) from easyvm-otheros reactos-install.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:reactos-install"
+file = "disk.qcow2"
+as = "reactos-install.qcow2"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 1024
+timer_tick_us = 1000
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 100000
+timeout_sec = 240

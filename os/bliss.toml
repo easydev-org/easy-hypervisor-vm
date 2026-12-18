@@ -1,0 +1,30 @@
+# BlissOS 16.9.7 (Android 13 x86_64) installed disk, qcow2+zstd from easyvm-android.
+# Needs virtio-gpu VGA-compat class 0x0300 and legacy CF8 PCI config.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-android:android-blissos-vm"
+file = "android-blissos-vm.qcow2.zst"
+as = "bliss.tar"
+decompress = "zstd"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "ovmf"
+memory_mib = 3072
+vcpus = 2
+legacy_pci_config = true
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[display]
+device = "virtio-gpu"
+vga_compat = true
+width = 1920
+height = 1080
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 100000
+timeout_sec = 180

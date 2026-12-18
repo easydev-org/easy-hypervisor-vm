@@ -1,0 +1,32 @@
+# 9front (Plan 9) 11952 LiveCD — ISO on AHCI SATAPI.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-9front-11952"
+file = "9front-11952.amd64.iso"
+as = "9front-11952.tar"
+
+[boot]
+attach = "cdrom"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 2048
+vcpus = 1
+timer_tick_us = 1000
+cdroms = []
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 640
+height = 480
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "text"
+marker = "bootargs"
+timeout_sec = 150

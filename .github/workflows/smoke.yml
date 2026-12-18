@@ -1,0 +1,110 @@
+name: smoke
+
+# Boot every supported OS with the easy-hypervisor static binary built by
+# easydev-org/easy-hypervisor CI (the `ehyp-x86_64-linux-static` artifact) and assert the smoke
+# action declared in os/<name>.toml. Each OS runs in its own job on an x86_64 GitHub-hosted runner
+# (nested KVM); the raw disk is pulled from GHCR at run time and never committed here.
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: "one OS name (blank = all)"
+        required: false
+        default: ""
+      ehyp_ref:
+        description: "easy-hypervisor branch whose newest CI artifact to use (blank = main)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+  packages: read
+  actions: read
+
+concurrency:
+  group: smoke-${{ github.ref }}-${{ inputs.os || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      os: ${{ steps.list.outputs.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.os || '' }}" ]; then
+            os="[\"${{ inputs.os }}\"]"
+          else
+            os="$(ls os/*.toml | xargs -n1 basename | sed 's/\.toml$//' | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
+          fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+          echo "matrix: $os"
+
+  smoke:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJson(needs.plan.outputs.os) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: enable /dev/kvm
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
+          test -c /dev/kvm || { echo "::error::/dev/kvm missing"; exit 1; }
+          ls -l /dev/kvm
+
+      - name: apt deps
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/azure* || true
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zstd ovmf seabios python3-pil >/dev/null
+          ls -l /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/seabios/bios.bin
+
+      - name: download ehyp artifact (easydev-org/easy-hypervisor CI)
+        env:
+          # GITHUB_TOKEN is scoped to this repository only; reading another repo's Actions artifact
+          # needs a token with actions:read there (repo secret EHYP_TOKEN).
+          GH_TOKEN: ${{ secrets.EHYP_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          EHYP_REF: ${{ inputs.ehyp_ref || 'feat/ahci-real-disk' }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
+          "$RUNNER_TEMP/ehyp/ehyp" 2>&1 | head -2 || true
+
+      - name: smoke ${{ matrix.os }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
+          WORK: ${{ runner.temp }}/smoke
+        run: |
+          set -euo pipefail
+          bash scripts/smoke.sh "${{ matrix.os }}"
+
+      - name: upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/smoke/${{ matrix.os }}/serial.log
+            ${{ runner.temp }}/smoke/${{ matrix.os }}/screen.png
+            ${{ runner.temp }}/smoke/${{ matrix.os }}/serve.log
+            ${{ runner.temp }}/smoke/${{ matrix.os }}/machine.toml
+          if-no-files-found: ignore
+          retention-days: 14

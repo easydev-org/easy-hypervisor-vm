@@ -1,0 +1,25 @@
+# Redox OS 0.9.0 desktop — live disk ISO (from easyvm-otheros), booted as an AHCI disk.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-redox-0.9.0-desktop"
+as = "redox-iso.tar"
+file = "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 2048
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "ahci"
+[display]
+device = "virtio-gpu"
+'''
+
+[smoke]
+mode = "serial"
+marker = "redox login:"
+timeout_sec = 200

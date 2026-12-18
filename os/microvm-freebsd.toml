@@ -1,0 +1,33 @@
+# FreeBSD microvm ELF/PVH direct boot (kernel + UFS rootfs) with acpi=off MP-table layout.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-freebsd-minimal-disk"
+as = "rootfs-freebsd.zst"
+decompress = "zstd"
+
+[disk2]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:freebsd-kern.bin"
+file = "freebsd-kern.bin"
+as = "freebsd-kern.bin"
+
+[boot]
+attach = "disk"
+kernel_disk = "disk2"
+cmdline = "console=comconsole vfs.root.mountfrom=ufs:/dev/vtbd0"
+toml = '''
+machine = "microvm"
+irqchip = "kernel"
+memory_mib = 1024
+vcpus = 1
+kernel = "{kernel}"
+cmdline = "{cmdline}"
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[acpi]
+tables = false
+'''
+
+[smoke]
+mode = "serial"
+marker = "Mounting late filesystems"
+timeout_sec = 180

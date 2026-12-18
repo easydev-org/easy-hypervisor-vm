@@ -1,0 +1,24 @@
+# FileOS 1.0 linux image (raw disk from easyfsmod), booted with OVMF on q35.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyfsmod:fileos-linux-app"
+as = "fileos-linux.zst"
+decompress = "zstd"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "ovmf"
+memory_mib = 3072
+vcpus = 1
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "virtio-blk"
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 150

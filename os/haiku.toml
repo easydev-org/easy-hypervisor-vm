@@ -1,0 +1,30 @@
+# Haiku r1beta5 — installed disk (raw qcow2 blob from easyvm-otheros haiku-install).
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:haiku-install"
+as = "haiku.qcow2"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+chipset = "i440fx"
+firmware = "bios"
+memory_mib = 3072
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 100000
+timeout_sec = 240

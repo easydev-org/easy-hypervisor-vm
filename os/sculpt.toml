@@ -1,0 +1,32 @@
+# Sculpt OS 26.10 raw disk (GPT), genode q35 ref; ehyp uses layout=sculpt.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-sculpt-26.10"
+file = "sculpt-26-10.img"
+as = "sculpt.img.tar"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 1024
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[acpi]
+layout = "sculpt"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 100000
+timeout_sec = 200

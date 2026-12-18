@@ -1,0 +1,33 @@
+# NetBSD microvm ELF/PVH direct boot with acpi=off MP-table layout.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-netbsd-minimal-disk"
+as = "rootfs-netbsd.zst"
+decompress = "zstd"
+
+[disk2]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:netbsd-MICROVM"
+file = "netbsd-MICROVM"
+as = "netbsd-MICROVM"
+
+[boot]
+attach = "disk"
+kernel_disk = "disk2"
+cmdline = "root=ld0a console=com rw"
+toml = '''
+machine = "microvm"
+irqchip = "kernel"
+memory_mib = 1024
+vcpus = 1
+kernel = "{kernel}"
+cmdline = "{cmdline}"
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[acpi]
+tables = false
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 180

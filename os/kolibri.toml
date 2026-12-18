@@ -1,0 +1,33 @@
+# KolibriOS 0.7.7.0 LiveCD (ISO on AHCI SATAPI). Needs one key event to paint the desktop.
+[disk]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0"
+file = "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso"
+as = "kolibrios.iso.tar"
+
+[boot]
+attach = "cdrom"
+toml = '''
+machine = "pc"
+firmware = "bios"
+memory_mib = 1024
+timer_tick_us = 1000
+cdroms = []
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 100000
+key = "ret"
+key_after_sec = 30
+timeout_sec = 150
