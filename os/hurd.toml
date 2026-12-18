@@ -25,7 +25,9 @@ allow_msi = true
 allow_intx_fallback = true
 '''
 
+# The published disk's GRUB uses terminal_output gfxterm (no console=com0), so GNU Mach's
+# console is the VGA text buffer at 0xB8000, not COM1; the daemon exposes it via /api/text.
 [smoke]
-mode = "serial"
+mode = "text"
 marker = "login:"
-timeout_sec = 300
+timeout_sec = 420
