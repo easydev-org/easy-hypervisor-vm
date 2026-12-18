@@ -15,7 +15,7 @@ kernel_disk = "disk2"
 cmdline = "console=ttyS0 root=/dev/vda rw rootfstype=ext4"
 toml = '''
 machine = "microvm"
-irqchip = "kernel"
+irqchip = "split"
 memory_mib = 1024
 vcpus = 1
 kernel = "{kernel}"

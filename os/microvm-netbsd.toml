@@ -15,7 +15,7 @@ kernel_disk = "disk2"
 cmdline = "root=ld0a console=com rw"
 toml = '''
 machine = "microvm"
-irqchip = "kernel"
+irqchip = "split"
 memory_mib = 1024
 vcpus = 1
 kernel = "{kernel}"

@@ -15,7 +15,7 @@ kernel_disk = "disk2"
 cmdline = "console=comconsole vfs.root.mountfrom=ufs:/dev/vtbd0"
 toml = '''
 machine = "microvm"
-irqchip = "kernel"
+irqchip = "split"
 memory_mib = 1024
 vcpus = 1
 kernel = "{kernel}"
