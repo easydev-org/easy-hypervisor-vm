@@ -1,6 +1,6 @@
 # Debian GNU/Hurd forky/sid pre-installed disk.
 [disk]
-ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314"
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314-r2"
 as = "hurd.img.tar"
 file = "debian-hurd-amd64-20260314.img"
 
@@ -25,9 +25,10 @@ allow_msi = true
 allow_intx_fallback = true
 '''
 
-# The published disk's GRUB uses terminal_output gfxterm (no console=com0), so GNU Mach's
-# console is the VGA text buffer at 0xB8000, not COM1; the daemon exposes it via /api/text.
+# r2 fixes the disk's GRUB: terminal_output serial + console=com0 on the GNU Mach multiboot line
+# (the original disk used gfxterm, leaving the console in the VGA text buffer where the serial smoke
+# could never see "login:").
 [smoke]
-mode = "text"
+mode = "serial"
 marker = "login:"
-timeout_sec = 420
+timeout_sec = 360
