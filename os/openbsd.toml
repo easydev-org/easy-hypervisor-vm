@@ -8,6 +8,7 @@ decompress = "zstd"
 attach = "disk"
 toml = '''
 machine = "pc"
+legacy_pci_config = true
 firmware = "ovmf"
 memory_mib = 3072
 vcpus = 1
