@@ -110,5 +110,6 @@ jobs:
             ${{ runner.temp }}/smoke/${{ matrix.os }}/screen.png
             ${{ runner.temp }}/smoke/${{ matrix.os }}/serve.log
             ${{ runner.temp }}/smoke/${{ matrix.os }}/machine.toml
+            /tmp/ehyp_rip_ring.txt
           if-no-files-found: ignore
           retention-days: 14
