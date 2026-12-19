@@ -23,6 +23,11 @@ height = 768
 [irq]
 allow_msi = true
 allow_intx_fallback = true
+[acpi]
+# SeaBIOS 1.17 only publishes the ACPI RSDP to the guest when the qemu table-loader
+# (ALLOC_FSEG of etc/acpi/rsdp) is present; ReactOS's FreeLoader otherwise finds no
+# ACPI table and the kernel bugchecks 0xA5 ACPI_BIOS_ERROR.
+bios_rsdp_loader = true
 '''
 
 [smoke]
