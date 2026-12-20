@@ -1,0 +1,45 @@
+# FileOS 1.0 linux image on q35/OVMF with the extra virtio devices group A:
+# virtio-rng (id 4), virtio-serial/console (id 3), virtio-9p (id 9), virtio-vsock (id 19).
+# The guest boots to a login prompt on the serial console with all four devices enumerated
+# on PCI (0:9.0 rng, 0:10.0 serial, 0:11.0 9p, 0:12.0 vsock).
+[disk]
+ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-linux"
+as = "disk-linux.raw.zst"
+decompress = "zstd"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "q35"
+firmware = "ovmf"
+memory_mib = 2048
+vcpus = 1
+legacy_pci_config = true
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "virtio-blk"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+[virtio.rng]
+enabled = true
+[virtio.serial]
+enabled = true
+port = [{ name = "console", backend = "console" }]
+[virtio.9p]
+enabled = true
+tag = "hostshare"
+share = "{work}"
+readonly = true
+[virtio.vsock]
+enabled = true
+cid = 3
+listen = "unix:{work}/vsock.sock"
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 180

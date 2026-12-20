@@ -1,0 +1,44 @@
+# FileOS 1.0 linux image on q35/OVMF with the extra virtio devices group B:
+# virtio-scsi (id 8) owning the boot disk as a LUN, virtio-fs (id 26), virtio-pmem (id 27)
+# and virtio-mem (id 24). The guest boots to a login prompt on the serial console.
+[disk]
+ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-linux"
+as = "disk-linux.raw.zst"
+decompress = "zstd"
+
+[boot]
+attach = "disk"
+toml = '''
+machine = "q35"
+firmware = "ovmf"
+memory_mib = 2048
+vcpus = 1
+legacy_pci_config = true
+disk = "{disk}"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[storage]
+controller = "virtio-scsi"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+[virtio.fs]
+enabled = true
+tag = "hostfs"
+share = "{work}"
+queues = 2
+readonly = true
+[virtio.pmem]
+enabled = true
+path = "{work}/pmem.img"
+size_mib = 64
+[virtio.mem]
+enabled = true
+size_mib = 256
+block_size_mib = 2
+'''
+
+[smoke]
+mode = "serial"
+marker = "login:"
+timeout_sec = 180
