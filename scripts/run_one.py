@@ -238,7 +238,7 @@ def main() -> int:
                 # both the boot and the agent/network path. The agent retries its dial with backoff,
                 # so poll on the same 2 s cadence as the other modes.
                 res = post(port, {
-                    "command": "agent", "agent_path": "/exec",
+                    "command": "agent", "text": "/exec",
                     "agent_body": json.dumps({"sh": "uname -a"}), "timeout_sec": 12})
                 if marker and '"ok":true' in res and marker in res:
                     ok, last = True, f"agent executed: {res[:160]}"
