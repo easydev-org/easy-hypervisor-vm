@@ -27,7 +27,7 @@ allow_intx_fallback = true
 enabled = true
 [virtio.serial]
 enabled = true
-port = [{ name = "console", backend = "console" }]
+port = [{{ name = "console", backend = "console" }}]
 [virtio.9p]
 enabled = true
 tag = "hostshare"
