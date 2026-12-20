@@ -1,5 +1,6 @@
 # FileOS 1.0 linux image on q35/OVMF with the extra virtio devices group B:
-# virtio-scsi (id 8) owning the boot disk as a LUN, virtio-fs (id 26), virtio-pmem (id 27)
+# virtio-scsi (id 8, extra controller on slot 9; the boot disk stays on virtio-blk because the
+# FileOS kernel command line hardcodes root=/dev/vda2), virtio-fs (id 26), virtio-pmem (id 27)
 # and virtio-mem (id 24). The guest boots to a login prompt on the serial console.
 [disk]
 ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-linux"
@@ -18,10 +19,13 @@ disk = "{disk}"
 work_dir = "{work}"
 serial_log = "{serial_log}"
 [storage]
-controller = "virtio-scsi"
+controller = "virtio-blk"
 [irq]
 allow_msi = true
 allow_intx_fallback = true
+[virtio.scsi]
+enabled = true
+queues = 2
 [virtio.fs]
 enabled = true
 tag = "hostfs"
