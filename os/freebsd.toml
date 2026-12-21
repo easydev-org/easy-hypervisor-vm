@@ -19,6 +19,10 @@ work_dir = "{work}"
 serial_log = "{serial_log}"
 [storage]
 controller = "virtio-blk"
+[input]
+xhci = true
+[network]
+device = "virtio-net"
 [irq]
 allow_msi = true
 allow_intx_fallback = true

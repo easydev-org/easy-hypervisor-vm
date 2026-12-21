@@ -19,6 +19,8 @@ work_dir = "{work}"
 serial_log = "{serial_log}"
 [storage]
 controller = "virtio-blk-legacy"
+[input]
+xhci = true
 [network]
 device = "virtio-net"
 [irq]
