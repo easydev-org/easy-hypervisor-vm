@@ -20,7 +20,7 @@ serial_log = "{serial_log}"
 [storage]
 controller = "virtio-blk-legacy"
 [network]
-device = "e1000"
+device = "virtio-net"
 [irq]
 allow_msi = true
 allow_intx_fallback = true
