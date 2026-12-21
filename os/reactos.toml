@@ -10,7 +10,6 @@ toml = '''
 machine = "q35"
 firmware = "bios"
 memory_mib = 1024
-timer_tick_us = 1000
 disk = "{disk}"
 work_dir = "{work}"
 serial_log = "{serial_log}"

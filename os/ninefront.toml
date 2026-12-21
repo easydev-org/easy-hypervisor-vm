@@ -11,7 +11,6 @@ machine = "q35"
 firmware = "bios"
 memory_mib = 2048
 vcpus = 1
-timer_tick_us = 1000
 cdroms = []
 work_dir = "{work}"
 serial_log = "{serial_log}"
