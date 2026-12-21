@@ -28,5 +28,5 @@ allow_intx_fallback = true
 
 [smoke]
 mode = "agent"
-marker = "FileOS"
+marker = "SunOS"
 timeout_sec = 180
