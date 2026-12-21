@@ -15,6 +15,10 @@ on:
         description: "easy-hypervisor branch whose newest CI artifact to use (blank = main)"
         required: false
         default: ""
+      sandbox:
+        description: "1 = append [sandbox] strict = true to every rendered machine config"
+        required: false
+        default: ""
   schedule:
     - cron: "0 4 * * *"
 
@@ -92,6 +96,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
           WORK: ${{ runner.temp }}/smoke
+          EHYP_SANDBOX: ${{ inputs.sandbox || '' }}
         run: |
           set -euo pipefail
           bash scripts/smoke.sh "${{ matrix.os }}"

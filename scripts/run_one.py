@@ -170,6 +170,12 @@ def main() -> int:
         kernel = materialize(manifest[kd], work, manifest[kd].get("file") or "kernel.bin")
         print(f"  kernel: {kernel.name} ({kernel.stat().st_size} bytes)")
     cfg = render_config(manifest, disk, kernel, work)
+    # Optional sandbox variant (EHYP_SANDBOX=1): run the VM process under `[sandbox] strict = true`
+    # (Landlock + no_new_privs + seccomp denylist) without changing the default 23-OS baseline.
+    if os.environ.get("EHYP_SANDBOX") == "1":
+        with open(cfg, "a") as f:
+            f.write("\n[sandbox]\nstrict = true\n")
+        print("  sandbox: strict = true (EHYP_SANDBOX=1)")
     print(f"  config: {cfg}")
 
     smoke = manifest["smoke"]
